@@ -14,6 +14,7 @@
     "error": {
       "invalid_auth": "Неверное имя пользователя или пароль",
       "cannot_connect": "Не удалось подключиться к Nextcloud Talk",
+      "invalid_url": "URL должен начинаться с http:// или https:// и содержать домен",
       "unknown": "Непредвиденная ошибка"
     },
     "abort": {

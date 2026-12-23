@@ -14,6 +14,7 @@
     "error": {
       "invalid_auth": "Invalid username or password",
       "cannot_connect": "Unable to connect to Nextcloud Talk",
+      "invalid_url": "URL must start with http:// or https:// and include a host",
       "unknown": "Unexpected error"
     },
     "abort": {

@@ -1,14 +1,18 @@
 """The Nextcloud Talk client integration."""
 from __future__ import annotations
 
+import logging
+
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
 
-from .const import DOMAIN
+from .const import DOMAIN as DOMAIN
 from .coordinator import NextcloudTalkCoordinator
 from .nextcloudtalkclient import NextcloudTalkError
+
+_LOGGER = logging.getLogger(__name__)
 
 PLATFORMS: list[Platform] = [Platform.NOTIFY]
 
@@ -22,6 +26,9 @@ async def async_setup_entry(
     try:
         await coordinator.async_setup()
     except NextcloudTalkError as err:
+        raise ConfigEntryNotReady(str(err)) from err
+    except Exception as err:  # noqa: BLE001
+        _LOGGER.exception("Unexpected error while setting up Nextcloud Talk")
         raise ConfigEntryNotReady(str(err)) from err
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
