@@ -1,0 +1,12 @@
+{
+  "domain": "ha_nextcloud_talk_client",
+  "name": "Nextcloud Talk client",
+  "codeowners": ["@kruzhkov"],
+  "config_flow": true,
+  "documentation": "https://github.com/kruzhkov/ha-nextcloud-talk-client",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/kruzhkov/ha-nextcloud-talk-client/issues",
+  "requirements": [],
+  "version": "2.0.0"
+}

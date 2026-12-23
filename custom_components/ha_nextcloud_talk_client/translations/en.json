@@ -1,0 +1,34 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Nextcloud Talk",
+        "description": "Credentials of a Nextcloud account with Talk (spreed) enabled.",
+        "data": {
+          "url": "Nextcloud server URL",
+          "username": "Username",
+          "password": "Password or application password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid username or password",
+      "cannot_connect": "Unable to connect to Nextcloud Talk",
+      "unknown": "Unexpected error"
+    },
+    "abort": {
+      "already_configured": "This account is already configured"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Nextcloud Talk options",
+        "data": {
+          "rooms": "Conversations to listen to (names)",
+          "pull_interval": "Poll interval, seconds (0 — disabled)"
+        }
+      }
+    }
+  }
+}

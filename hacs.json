@@ -1,6 +1,5 @@
 {
   "name": "Nextcloud Talk client",
   "render_readme": true,
-  "homeassistant": "2022.6",
-  "hacs": "1.26"
+  "homeassistant": "2026.12.1"
 }

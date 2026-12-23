@@ -1,138 +1,65 @@
-# Home Assistant Notify for NextCloud Talk
+# Home Assistant Nextcloud Talk client
 
-Send and receive notification to/from a NextCloud Talk Room.
+Send and receive notifications to/from Nextcloud Talk conversations.
 
-Original code copied from Home Assistent component Notify and modified for nextcloud Talk.
+Version 2.0.0 requires **Home Assistant 2026.12.1 or newer**.
 
-nextcloudtalkclient based on ha-matrix-client
+## Installing
 
-notify based on noxiii/HANotifyNextCloudTalk
+Clone the repository into `./custom_components/` of your Home Assistant config directory
+(the integration folder must be `custom_components/ha_nextcloud_talk_client`), then restart
+Home Assistant.
 
-Tested with Home Assistant 2023.5.2, NextCloud 25.0.5 and Talk 15.0.5
+## Configuration
 
-### Installing
+The integration is configured from the UI only (no YAML).
 
-Clone the Repository into ./custom_components/ in the HomeAssistent config directory beside the configuration.yaml
-Then restart HomeAssistant to load the custom component.
+1. Settings → Devices & Services → Add Integration → **Nextcloud Talk client**.
+2. Enter the Nextcloud URL, username and password (or application password).
+3. Open **Configure** to set the conversations to listen to and the poll interval.
 
-### Configuration
+The `notify: - platform: nextcloudtalk` block from `configuration.yaml` must be removed.
 
-Create a separate user for the notify. Add this user and your own to a room. Be sure that the name the room is uniq.
+## Sending messages
 
-Add to the configuration.yaml following lines.
-
-
-```
-notify:
-    - platform: nextcloudtalk
-      name: nextcloudtalk
-      url: https://nextcloud.domain.tld
-      #url: https://domain.tld/nextcloud
-      username: smarthome 
-      password: User|Application Password 
-      pull_interval: 30                 #listen for command optional, disabled if miss or =0
-      rooms:                            #listen for command optional
-        - "room1"
-        - "user1"
-```        
-### Automation usage:
-
-#### Sending message
-```
-service: notify.nextcloudtalk
+```yaml
+action: notify.send_message
+target:
+  entity_id: notify.nextcloud_talk_client
 data:
-  target: user1
-  message: temp is {{ states.sensor.atc_temperature_2bab3b.state }}°C
-```  
-
+  message: "Temp is {{ states('sensor.atc_temperature_2bab3b') }} °C"
 ```
-service: notify.nextcloudtalk
+
+With attachments and multiple conversations:
+
+```yaml
+action: ha_nextcloud_talk_client.send_message
 data:
-  target: #required
+  target:
     - user1
-    - user2
     - room2
-  message: temp is {{ states.sensor.atc_temperature_2bab3b.state }}°C
+  message: snapshot23
   data:
-    snapshot22_{{ context.id }}.jpg: /config/www/tmp/snapshot22.jpg
-```  
-```  
-
-alias: snapshot23
-description: ''
-trigger:
-  - platform: time
-    at: '14:00'
-condition: []
-action:
-  - service: camera.snapshot
-    target:
-        device_id: d7e7044b9e489260fd4e613b0ca3b693
-    data:
-        filename: /config/www/tmp/snapshot23.jpg
-  - service: notify.nextcloudtalk
-      data:
-        message: snapshot23
-          target: user1
-        data:
-            snapshot23_{{ context.id }}.jpg: /config/www/tmp/snapshot23.jpg
-mode: single
+    "snapshot23_{{ context.id }}.jpg": /config/www/tmp/snapshot23.jpg
 ```
 
+## Receiving messages
 
-#### Receiving messages  
-```
-alias: New automation
-description: ''
-trigger:
-  - platform: event
-    event_type: nctalk_command
-    event_data: {}
-condition:
-  - condition: template
-    value_template: '{{ trigger.event.data.message.upper() == "DOIT"}}'
-action:
-  - service: notify.nextcloudtalk
-    data:
-      message: >-
-        do {{ trigger.event.data.message }} for {{ trigger.event.data.sender }} aka  {{ trigger.event.data.sender_name }}
-      target: '{{trigger.event.data.room}}'
-  - service: switch.toggle
-    target:
-      entity_id: switch.living_room_dehumidifier_2
-mode: single
+Incoming messages fire the `nctalk_command` event with `message`, `sender`,
+`sender_name` and `room` fields:
 
-```
-
-```
-alias: snapshot23
-description: ''
+```yaml
+alias: Nextcloud Talk command
 trigger:
   - platform: event
     event_type: nctalk_command
 condition:
   - condition: template
-    value_template: >-
-      {{ (trigger.event.data.sender=='user1') and 
-      (trigger.event.data.message.upper() == 'TAKE23')}}
+    value_template: "{{ trigger.event.data.message | upper == 'DOIT' }}"
 action:
-  - service: camera.snapshot
+  - action: notify.send_message
     target:
-      device_id: d7e7044b9e489260fd4e613b0ca3b693
+      entity_id: notify.nextcloud_talk_client
     data:
-      filename: /config/www/tmp/snapshot23.jpg
-  - service: camera.snapshot
-    target:
-      device_id: c7e7044b9e489260fd4e613b0ca3b694
-    data:
-      filename: /config/www/tmp/snapshot24.jpg
-  - service: notify.nextcloudtalk
-    data:
-      message: snapshot23
-      target: user1
-      data:
-        snapshot23_{{ context.id }}.jpg: /config/www/tmp/snapshot23.jpg
-        snapshot24_{{ context.id }}.jpg: /config/www/tmp/snapshot24.jpg
-mode: single
+      message: "do {{ trigger.event.data.message }} for {{ trigger.event.data.sender }}"
 ```
-

@@ -1,0 +1,24 @@
+send_message:
+  name: Send message
+  description: Send a message and optional attachments to Nextcloud Talk conversations.
+  fields:
+    target:
+      name: Targets
+      description: Conversation names (rooms or users).
+      required: true
+      selector:
+        text:
+          multiple: true
+    message:
+      name: Message
+      description: Message text.
+      required: true
+      selector:
+        text:
+          multiline: true
+    data:
+      name: Attachments
+      description: Mapping of attachment file name to a local file path.
+      required: false
+      selector:
+        object:
