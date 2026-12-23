@@ -57,7 +57,7 @@ class NextcloudTalkCoordinator(DataUpdateCoordinator[None]):
         try:
             await self.client.async_get_rooms_info()
             for room_name in self.rooms:
-                room = self.client.rooms.get(room_name)
+                room = self.client.find_room(room_name)
                 if room is None or not room.token or room.unread_messages <= 0:
                     continue
                 for message in await self.client.async_receive_message(room_name):
@@ -106,6 +106,10 @@ class NextcloudTalkCoordinator(DataUpdateCoordinator[None]):
                         f"Cannot upload attachment {file_name} (HTTP {status})"
                     )
             for target in targets:
+                if await self.client.async_ensure_room(target) is None:
+                    raise HomeAssistantError(
+                        f"Unknown conversation {target}: cannot resolve or create it"
+                    )
                 for file_name in uploaded:
                     status = await self.client.async_send_file(target, file_name)
                     if status not in (200, 201, 202, 204):

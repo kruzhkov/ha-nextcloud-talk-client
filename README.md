@@ -30,6 +30,10 @@ data:
   message: "Temp is {{ states('sensor.atc_temperature_2bab3b') }} °C"
 ```
 
+`target` accepts a conversation name, a Nextcloud user id (a 1:1 conversation is
+created automatically) or a conversation token. Conversations are resolved on
+demand, so they do not have to be listed in the integration options.
+
 With attachments and multiple conversations:
 
 ```yaml
